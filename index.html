@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คลัง Prompt สร้างภาพ AI · สำหรับคนไทย</title>
+  <meta name="description" content="คลัง Prompt สร้างภาพ AI ครบครัน 12 หมวดหมู่ พร้อมคำแนะนำภาษาไทย เลือกขนาดภาพ คัดลอกได้ทันที" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ── TOAST ───────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── APP ────────────────────────────── -->
+<div id="app">
+
+  <!-- Header -->
+  <div class="hd">
+    <div class="hd-title">คลัง <em>Prompt</em> สร้างภาพ AI</div>
+    <div class="hd-sub">สำหรับคนไทย · 12 หมวดหมู่ · เลือกขนาดภาพ · พร้อมคำแนะนำ</div>
+  </div>
+
+  <!-- Live Bar -->
+  <div class="live-bar">
+    <div class="live-dot"></div>
+    <span class="live-txt" id="onlineCount">247 คนออนไลน์อยู่</span>
+    <span class="live-sep">·</span>
+    <span class="live-stat" id="totalViews">ดูทั้งหมดวันนี้ 12,438 ครั้ง</span>
+    <span class="live-sep">·</span>
+    <span class="live-stat" id="totalCopies">คัดลอกแล้ว 3,821 ครั้ง</span>
+    <span class="live-sep">·</span>
+    <!-- Google Auth -->
+    <button id="googleAuthBtn" style="
+      border:0.5px solid #ddd;background:#fff;color:#444;font-size:11px;
+      padding:3px 10px;border-radius:999px;cursor:pointer;font-family:inherit;
+      display:inline-flex;align-items:center;gap:5px;transition:all .14s;
+    ">🔗 เชื่อม Google</button>
+    <span id="syncBadge" class="sync-status offline">○ ออฟไลน์</span>
+    <button id="backupBtn" style="
+      border:0.5px solid #ddd;background:transparent;color:#888;font-size:11px;
+      padding:3px 10px;border-radius:999px;cursor:pointer;font-family:inherit;
+    " title="บันทึก backup ใน Google Drive">☁ Backup</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-n" id="sTotal">0</div>
+      <div class="stat-l">prompts ทั้งหมด</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">12</div>
+      <div class="stat-l">หมวดหมู่</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" id="sShown">0</div>
+      <div class="stat-l">กำลังแสดง</div>
+    </div>
+  </div>
+
+  <!-- Search + Add -->
+  <div class="toolbar">
+    <input class="srch" id="srch" placeholder="ค้นหา prompt หรือหมวดหมู่..." autocomplete="off" />
+    <button class="btn-add" id="btnAdd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span>เพิ่ม Prompt</span>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs"></div>
+  <div class="sec-lbl" id="secLbl">ทั้งหมด</div>
+
+  <!-- Grid -->
+  <div class="grid" id="grid"></div>
+
+</div><!-- /app -->
+
+
+<!-- ══════════════════════════════════════════
+     MODAL — เพิ่ม Prompt ใหม่
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="addModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">✏️ เพิ่ม Prompt ใหม่</div>
+      <button class="modal-close" id="modalClose" aria-label="ปิด">✕</button>
+    </div>
+
+    <form class="modal-body" id="addForm" novalidate>
+
+      <!-- หมวดหมู่ -->
+      <div class="form-group">
+        <label class="form-label" for="fCategory">หมวดหมู่<span class="req">*</span></label>
+        <select class="form-select" id="fCategory" required>
+          <option value="" disabled selected>เลือกหมวดหมู่...</option>
+          <option value="beauty">🌸 ความงาม &amp; แฟชั่น</option>
+          <option value="food">🍜 อาหารไทย &amp; ร้านค้า</option>
+          <option value="travel">🏖️ ท่องเที่ยวไทย</option>
+          <option value="anime">✨ อนิเมะ &amp; แฟนอาร์ต</option>
+          <option value="home">🏡 บ้าน &amp; ตกแต่งภายใน</option>
+          <option value="product">🧸 สินค้า &amp; โฆษณา</option>
+          <option value="cute">👶 น่ารัก &amp; คาวาอี้</option>
+          <option value="mystic">🌙 จักรวาล &amp; ไสยศาสตร์</option>
+          <option value="culture">🎨 วัฒนธรรมไทย</option>
+          <option value="health">💪 สุขภาพ &amp; ฟิตเนส</option>
+          <option value="tech">🤖 เทคโนโลยี &amp; ไซไฟ</option>
+          <option value="nature">🌿 ธรรมชาติ &amp; วิถีชีวิต</option>
+        </select>
+      </div>
+
+      <!-- ชื่อ Prompt -->
+      <div class="form-group">
+        <label class="form-label" for="fName">ชื่อ Prompt<span class="req">*</span></label>
+        <input class="form-input" id="fName" type="text"
+          placeholder="เช่น Portrait แสงทองบ่าย" required maxlength="80" />
+      </div>
+
+      <!-- คำอธิบายสั้น -->
+      <div class="form-group">
+        <label class="form-label" for="fShort">คำอธิบายสั้น<span class="req">*</span></label>
+        <input class="form-input" id="fShort" type="text"
+          placeholder="อธิบายภาพที่จะได้ใน 1-2 ประโยค" required maxlength="120" />
+      </div>
+
+      <!-- Prompt ภาษาอังกฤษ -->
+      <div class="form-group">
+        <label class="form-label" for="fBase">Prompt (ภาษาอังกฤษ)<span class="req">*</span></label>
+        <textarea class="form-textarea" id="fBase" rows="4"
+          placeholder="พิมพ์ prompt ภาษาอังกฤษที่นี่ ระบบจะเพิ่ม aspect ratio ให้อัตโนมัติตามขนาดที่เลือก"
+          required></textarea>
+        <div class="form-hint">💡 ไม่ต้องใส่ --ar เพราะระบบจะเพิ่มให้อัตโนมัติ</div>
+      </div>
+
+      <!-- คำแนะนำ (optional) -->
+      <div class="form-group">
+        <label class="form-label" for="fTip">คำแนะนำการใช้งาน <span style="color:#aaa;font-weight:400">(ไม่บังคับ)</span></label>
+        <textarea class="form-textarea" id="fTip" rows="3"
+          placeholder="เช่น เหมาะสำหรับ: ร้านอาหาร · Delivery&#10;เคล็ดลับ: เพิ่ม steaming สำหรับไอน้ำ"></textarea>
+        <div class="form-hint">ใช้ Enter แบ่งบรรทัดได้</div>
+      </div>
+
+      <!-- ขนาดภาพ -->
+      <div class="form-group">
+        <label class="form-label">ขนาดภาพที่รองรับ<span class="req">*</span></label>
+        <div class="size-check-row">
+          <label class="size-check checked">
+            <input type="checkbox" name="sizes" value="sq" checked /> 1:1 สแควร์
+          </label>
+          <label class="size-check checked">
+            <input type="checkbox" name="sizes" value="port" checked /> 4:5 โพสต์
+          </label>
+          <label class="size-check checked">
+            <input type="checkbox" name="sizes" value="land" checked /> 16:9 แนวนอน
+          </label>
+          <label class="size-check checked">
+            <input type="checkbox" name="sizes" value="story" checked /> 9:16 สตอรี่
+          </label>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="form-group">
+        <label class="form-label" for="tagInput">แท็ก <span style="color:#aaa;font-weight:400">(กด Enter หรือ , เพื่อเพิ่ม)</span></label>
+        <div class="tags-input-wrap" id="tagWrap">
+          <input class="tag-input-field" id="tagInput" type="text"
+            placeholder="พิมพ์แท็ก แล้วกด Enter..." maxlength="40" />
+        </div>
+        <div class="form-hint">เช่น Portrait, Golden Hour, Beauty</div>
+      </div>
+
+    </form><!-- /form -->
+
+    <div class="modal-footer">
+      <button class="btn-cancel" id="btnCancel" type="button">ยกเลิก</button>
+      <button class="btn-submit" id="submitBtn" type="submit" form="addForm">
+        <span id="submitSpinner" class="spinner" style="display:none"></span>
+        บันทึก Prompt
+      </button>
+    </div>
+
+  </div><!-- /modal -->
+</div><!-- /modal-overlay -->
+
+
+<!-- ── Scripts ─────────────────────────── -->
+<!-- Built-in data (must load before app.js) -->
+<script src="js/data.js"></script>
+<!-- Main app (ES Module) -->
+<script type="module">
+  import { init } from './js/app.js';
+  document.addEventListener('DOMContentLoaded', () => init());
+</script>
+
+</body>
+</html>
